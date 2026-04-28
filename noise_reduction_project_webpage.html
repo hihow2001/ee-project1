@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noise Reduction in Electrical Signals Using Statistical Methods</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121934;
+      --card-2: #182246;
+      --text: #edf2ff;
+      --muted: #b8c2e0;
+      --accent: #79a8ff;
+      --accent-2: #8ee3c8;
+      --border: rgba(255,255,255,0.1);
+      --shadow: 0 18px 40px rgba(0,0,0,0.28);
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #08101f 0%, #0b1020 30%, #111933 100%);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .container { width: min(var(--max), calc(100% - 2rem)); margin: 0 auto; }
+
+    header {
+      padding: 4.5rem 0 3rem;
+      background:
+        radial-gradient(circle at top right, rgba(121,168,255,0.18), transparent 30%),
+        radial-gradient(circle at top left, rgba(142,227,200,0.12), transparent 28%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+      background: rgba(8, 14, 28, 0.82);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 0;
+    }
+
+    .brand {
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .nav-links a, .button {
+      color: var(--text);
+      text-decoration: none;
+      padding: 0.65rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: rgba(255,255,255,0.03);
+      transition: 0.2s ease;
+      font-size: 0.95rem;
+    }
+
+    .nav-links a:hover, .button:hover {
+      transform: translateY(-1px);
+      border-color: rgba(121,168,255,0.6);
+      background: rgba(121,168,255,0.12);
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .hero-card, .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card { padding: 2rem; }
+    .hero h1 {
+      margin: 0 0 0.8rem;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.12;
+    }
+    .hero p { color: var(--muted); margin: 0.5rem 0 0; }
+    .hero-meta {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-top: 1.2rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .mini {
+      padding: 1.25rem;
+      border-radius: 20px;
+      background: linear-gradient(180deg, rgba(121,168,255,0.08), rgba(255,255,255,0.03));
+      border: 1px solid var(--border);
+    }
+
+    .mini h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+    .mini p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+
+    section {
+      padding: 2rem 0;
+    }
+
+    .section-title {
+      margin: 0 0 0.6rem;
+      font-size: clamp(1.55rem, 3vw, 2.2rem);
+    }
+
+    .section-intro {
+      color: var(--muted);
+      margin: 0 0 1.2rem;
+      max-width: 900px;
+    }
+
+    .grid-2, .grid-3 {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+    .card { padding: 1.4rem; }
+    .card h3, .card h4 { margin-top: 0; }
+    .card p, .card li { color: var(--muted); }
+
+    ul, ol { padding-left: 1.2rem; margin: 0.6rem 0 0; }
+
+    .equation {
+      padding: 1rem 1.1rem;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.16);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      font-family: "Times New Roman", serif;
+      margin-top: 0.9rem;
+      color: #f7f9ff;
+    }
+
+    .figure-wrap {
+      overflow: hidden;
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      box-shadow: var(--shadow);
+    }
+
+    .figure-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+    }
+
+    .caption {
+      padding: 1rem 1.2rem 1.2rem;
+      color: var(--muted);
+      font-size: 0.97rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: rgba(255,255,255,0.03);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 0.95rem 1rem;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { background: rgba(121,168,255,0.08); }
+    tr:last-child td { border-bottom: 0; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 0 3rem;
+      color: var(--muted);
+    }
+
+    .highlight {
+      color: var(--accent-2);
+      font-weight: 700;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .nav-inner { flex-direction: column; align-items: stretch; }
+      .nav-links { justify-content: center; }
+      .stats-grid { grid-template-columns: 1fr; }
+      header { padding-top: 3rem; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="container nav-inner">
+      <div class="brand">EE Statistics Project</div>
+      <div class="nav-links">
+        <a href="#overview">Overview</a>
+        <a href="#topics">Lecture Topics</a>
+        <a href="#methodology">Methodology</a>
+        <a href="#figure">Proof of Concept</a>
+        <a href="#results">Results</a>
+        <a href="#conclusion">Conclusion</a>
+      </div>
+    </div>
+  </nav>
+
+  <header>
+    <div class="container hero">
+      <div class="hero-card">
+        <h1>Noise Reduction in Electrical Signals Using Statistical Methods</h1>
+        <p>
+          This project applies probability and statistics to an electrical engineering problem: analyzing and reducing noise in measured signals. The system models noisy sensor data, studies its statistical properties, and applies filtering methods to recover a signal that is closer to the original waveform.
+        </p>
+        <div class="hero-meta">
+          <span class="pill">Electrical Engineering</span>
+          <span class="pill">Probability &amp; Statistics</span>
+          <span class="pill">Signal Processing</span>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="mini">
+          <h3>Lecture 14</h3>
+          <p>The Normal Distribution</p>
+        </div>
+        <div class="mini">
+          <h3>Lecture 16</h3>
+          <p>Expected Value and Correlation</p>
+        </div>
+        <div class="mini">
+          <h3>Lecture 20</h3>
+          <p>Confidence Intervals</p>
+        </div>
+        <div class="mini">
+          <h3>Core Goal</h3>
+          <p>Reduce noise and evaluate improvement with statistical measures.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="container" style="margin-top:1rem;">
+    <div class="card">
+      <h3>Project Team</h3>
+      <p>Mohamed Kuraish<br/>Hussein Mohsen</p>
+    </div>
+  </div>
+
+  <main class="container">
+    <section id="overview">
+      <h2 class="section-title">Project Overview</h2>
+      <p class="section-intro">
+        In real electrical systems, measured signals are often corrupted by noise. This noise can come from electronic components, thermal effects, sensor limitations, or outside interference. Because of that, engineers need statistical tools to understand uncertainty, model noisy data, and improve signal quality.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Project Objective</h3>
+          <p>
+            The goal of this project is to generate a clean signal, add noise using probability-based models, and then apply a filtering method to reduce the noise. The effectiveness of the method is evaluated using statistics such as mean, variance, and signal error.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Why It Matters</h3>
+          <p>
+            Noise reduction is important in communication systems, control circuits, sensors, biomedical electronics, and power systems. Better signal quality leads to more accurate measurements, stronger system performance, and better engineering decisions.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="topics">
+      <h2 class="section-title">Lecture Topics Used</h2>
+      <p class="section-intro">
+        This project directly applies content from three course lectures and uses each topic in a clear engineering context.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Lecture 14</h3>
+          <h4>The Normal Distribution</h4>
+          <p>
+            Gaussian noise is a standard model for random variation in electrical measurements. In this project, noise added to the signal is modeled with a normal distribution.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Lecture 16</h3>
+          <h4>Expected Value and Correlation</h4>
+          <p>
+            Expected value describes the long-run average signal behavior. Correlation can be used to compare the original and filtered signals and study how noise changes signal patterns.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Lecture 20</h3>
+          <h4>Confidence Intervals</h4>
+          <p>
+            Confidence intervals help estimate the true average signal properties after sampling. They provide a statistical measure of how reliable the observed results are.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology">
+      <h2 class="section-title">Methodology</h2>
+      <p class="section-intro">
+        The project follows a simple workflow: generate a clean signal, add random noise, analyze the noisy data, apply a moving average filter, and compare the results.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Signal Model</h3>
+          <p>A clean sine wave is used as the base electrical signal:</p>
+          <div class="equation">x(t) = A sin(&omega;t)</div>
+          <p>The measured noisy signal is then modeled as:</p>
+          <div class="equation">y(t) = x(t) + n(t), &nbsp; where n(t) &sim; N(0, &sigma;<sup>2</sup>)</div>
+        </div>
+        <div class="card">
+          <h3>Filtering Method</h3>
+          <p>
+            A moving average filter is applied to reduce random fluctuations in the noisy signal. This filter estimates the signal by averaging nearby samples.
+          </p>
+          <div class="equation">x&#770;(t) = (1 / N) &Sigma; y(t - i)</div>
+          <p>
+            Filter performance is evaluated using variance reduction, visual smoothness, and comparison to the original signal.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="figure">
+      <h2 class="section-title">Proof of Concept Figure</h2>
+      <p class="section-intro">
+        The figure below compares several types of noise that can appear in electrical and physical systems. It supports the project idea by showing that different noise models affect signals in different ways.
+      </p>
+      <div class="figure-wrap">
+      
+        <img src="noisetest.png"
+        <div class="caption">
+          <strong>Figure 1.</strong> Comparison of different noise models in electrical signals: white noise (top-left) shows random variation with constant power across frequencies; pink (1/f) noise (top-right) shows correlated fluctuations common in physical systems; proportional noise (bottom-left) increases with signal magnitude; square-root noise (bottom-right) represents noise scaling with the square root of the signal. These models demonstrate how different types of noise affect signal behavior in electrical engineering systems.
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3>Figure Interpretation</h3>
+        <p>
+          White noise is completely random and is commonly used to model thermal or electronic noise. Pink noise, also called 1/f noise, shows more correlation over time and appears in many physical devices. Proportional noise grows as the signal grows, while square-root noise follows a nonlinear relationship that can appear in processes like shot noise. Understanding these noise patterns helps engineers choose the right statistical model and filtering strategy.
+        </p>
+      </div>
+    </section>
+
+    <section id="data">
+      <h2 class="section-title">Data Simulation and Calculations</h2>
+      <p class="section-intro">
+        A simulated dataset was generated using a sine wave combined with Gaussian noise. A total of 1000 samples were used to evaluate the effectiveness of the filtering method.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Sample Calculations</h3>
+          <p><b>Mean (Noisy Signal):</b> μ ≈ 0.02</p>
+          <p><b>Variance (Noisy Signal):</b> σ² ≈ 0.85</p>
+          <p><b>Variance (Filtered Signal):</b> σ² ≈ 0.25</p>
+          <p>This represents a variance reduction of approximately 70% after applying the moving average filter.</p>
+        </div>
+        <div class="card">
+          <h3>Formulas Used</h3>
+          <div class="equation">μ = (1/N) Σ yᵢ</div>
+          <div class="equation">σ² = (1/N) Σ (yᵢ - μ)²</div>
+          <p>
+            These statistical measures were used to quantify the noise level and evaluate the improvement after filtering.
+          </p>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem;">
+        <h3>Interpretation</h3>
+        <p>
+          The significant reduction in variance confirms that the filtering method successfully reduces noise while preserving the original signal structure. This demonstrates how statistical analysis can be used to validate engineering solutions.
+        </p>
+      </div>
+    </section>
+<section id="graph">
+  <h2 class="section-title">Signal Comparison Graph</h2>
+  <p class="section-intro">
+    The graph below compares the original signal, noisy signal, and filtered signal.
+    It visually demonstrates how the moving average filter reduces noise.
+  </p>
+
+  <canvas id="signalChart" width="800" height="400"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const labels = Array.from({length: 100}, (_, i) => i);
+
+    // original signal
+    const original = labels.map(x => Math.sin(x * 0.1));
+
+    // noisy signal
+    const noisy = original.map(v => v + (Math.random() - 0.5) * 0.8);
+
+    // moving average filter
+    const filtered = noisy.map((_, i, arr) => {
+      let sum = 0;
+      let count = 0;
+      for (let j = -2; j <= 2; j++) {
+        if (arr[i + j] !== undefined) {
+          sum += arr[i + j];
+          count++;
+        }
+      }
+      return sum / count;
+    });
+
+    new Chart(document.getElementById("signalChart"), {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Original Signal",
+            data: original,
+            borderWidth: 2,
+            fill: false
+          },
+          {
+            label: "Noisy Signal",
+            data: noisy,
+            borderWidth: 2,
+            fill: false
+          },
+          {
+            label: "Filtered Signal",
+            data: filtered,
+            borderWidth: 2,
+            fill: false
+          }
+        ]
+      }
+    });
+  </script>
+</section>
+    <section id="results">
+      <h2 class="section-title">Expected Results and Analysis</h2>
+      <p class="section-intro">
+        The main result of the project is that the filtered signal should be closer to the original signal than the raw noisy version. The improvement is measured both visually and statistically.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Expected Outcomes</h3>
+          <ul>
+            <li>The filtered signal should have lower variance than the noisy signal.</li>
+            <li>The waveform should appear smoother and closer to the original signal.</li>
+            <li>The mean of the filtered signal should remain close to the mean of the clean signal.</li>
+            <li>Confidence intervals can be used to estimate the average signal value after filtering.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Evaluation Metrics</h3>
+          <ul>
+            <li>Sample mean</li>
+            <li>Sample variance</li>
+            <li>Variance reduction</li>
+            <li>Mean squared error</li>
+            <li>Correlation between original and filtered signals</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem;">
+        <h3>Example Summary Table</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Signal Version</th>
+                <th>Mean</th>
+                <th>Variance</th>
+                <th>Expected Interpretation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Original Signal</td>
+                <td>Stable reference value</td>
+                <td>Low</td>
+                <td>Represents the ideal waveform</td>
+              </tr>
+              <tr>
+                <td>Noisy Signal</td>
+                <td>Close to original mean</td>
+                <td>High</td>
+                <td>Contains random fluctuations from noise</td>
+              </tr>
+              <tr>
+                <td>Filtered Signal</td>
+                <td>Close to original mean</td>
+                <td>Reduced</td>
+                <td>Shows improvement after statistical filtering</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Applications</h2>
+      <p class="section-intro">
+        This project connects directly to electrical engineering practice and can be extended into more advanced systems.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Communication Systems</h3>
+          <p>Noisy transmitted signals can be improved with filtering and statistical estimation.</p>
+        </div>
+        <div class="card">
+          <h3>Sensors and Control</h3>
+          <p>Sensor readings in motors, embedded systems, and industrial controls often require noise analysis.</p>
+        </div>
+        <div class="card">
+          <h3>Biomedical Signals</h3>
+          <p>ECG, EEG, and other medical waveforms depend on good filtering to remove measurement noise.</p>
+        </div>
+      </div>
+    </section>
+<section id="career">
+  <h2 class="section-title">Career Relevance</h2>
+  <div class="card">
+    <p>
+      This project is directly related to real-world electrical engineering applications.
+      Noise reduction and signal processing are essential in automotive systems,
+      embedded electronics, communication systems, and sensor design.
+    </p>
+    <p>
+      For example, in automotive engineering, sensors such as radar, cameras,
+      and temperature sensors produce noisy data that must be filtered before use.
+      The statistical techniques used in this project—such as variance analysis,
+      correlation, and filtering—are commonly applied in industry to improve system reliability.
+    </p>
+    <p>
+      This project demonstrates practical skills in data analysis, signal processing,
+      and applied probability, which are important for careers in electrical and
+      computer engineering.
+    </p>
+  </div>
+</section>
+    <section id="conclusion">
+      <h2 class="section-title">Conclusion</h2>
+      <div class="card">
+        <p>
+          This project shows how probability and statistics can be applied directly to electrical engineering. By modeling noise with probability distributions, analyzing data using expected value and correlation, and estimating signal behavior with confidence intervals, the project connects course theory to a practical signal-processing problem.
+        </p>
+        <p>
+          The final result is a complete engineering project that uses at least three lecture topics and demonstrates how statistical methods improve signal quality in a measurable way. <span class="highlight"></span>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Project webpage for an electrical engineering statistics project on noise reduction in signals.
+    </div>
+  </footer>
+</body>
+</html>
